@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check it: backend tester</title>
+<style>
+  :root { --bg:#F3F1EC; --card:#fff; --ink:#141414; --muted:#6b6b6b; --line:#e2dfd8;
+          --blue:#1F4FE0; --green:#1a8f4e; --red:#c8372d; --amber:#b7791f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, sans-serif; }
+  .wrap { max-width:1100px; margin:0 auto; padding:24px 16px; display:grid; gap:24px;
+          grid-template-columns: minmax(0,1fr) 280px; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+  h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:16px; margin:0 0 8px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  textarea { width:100%; min-height:110px; padding:12px; font:inherit; border:1px solid var(--line); border-radius:8px; resize:vertical; }
+  button { background:var(--blue); color:#fff; border:0; border-radius:8px; padding:10px 18px; font:inherit; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:progress; }
+  .row { display:flex; gap:12px; align-items:center; margin-top:10px; flex-wrap:wrap; }
+  .scores { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .score b { display:block; font:700 28px/1.2 ui-monospace, monospace; }
+  .error { background:#fdecea; border-color:#f3b8b3; color:var(--red); white-space:pre-wrap; }
+  .meter { position:relative; height:12px; border-radius:6px; margin:10px 0 4px;
+           background:linear-gradient(90deg, #3B6BFF, #d9d9d9 50%, #e0453a); }
+  .meter i { position:absolute; top:-5px; width:4px; height:22px; background:var(--ink); border-radius:2px; transform:translateX(-50%); }
+  .scale { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+  ul { margin:6px 0; padding-left:20px; }
+  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:10px; border:1px solid var(--line); }
+  .support { color:var(--green); border-color:var(--green); } .refute { color:var(--red); border-color:var(--red); }
+  .neutral { color:var(--muted); }
+  .source { border-top:1px solid var(--line); padding:10px 0; }
+  .source:first-child { border-top:0; }
+  .passage { font-size:13px; color:var(--muted); margin-top:4px; }
+  a { color:var(--blue); }
+  .history button { all:unset; display:block; width:100%; cursor:pointer; padding:8px 0; border-top:1px solid var(--line); font-size:13px; }
+  .history button:hover { color:var(--blue); }
+  .history button:focus-visible { outline:2px solid var(--blue); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main>
+    <h1>Check it</h1>
+    <p class="muted">Backend tester for the v1 pipeline. Type a claim and run the full check.</p>
+
+    <div class="card">
+      <label for="claim" class="muted">Claim</label>
+      <textarea id="claim" placeholder="Paste a headline, a tweet or any claim (at least 10 characters)"></textarea>
+      <div class="row">
+        <button id="run">Check claim</button>
+        <span id="status" class="muted" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div id="result"></div>
+  </main>
+
+  <aside>
+    <div class="card history">
+      <h2>History</h2>
+      <div id="history" class="muted">Loading…</div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = (x) => `${Math.round(x * 100)}%`;
+
+async function api(path, options) {
+  const res = await fetch(path, options);
+  const body = await res.json();
+  if (!res.ok) throw new Error(`${res.status} ${body.error || ""}: ${typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail)}`);
+  return body;
+}
+
+function verdict(truth) {
+  if (truth === null) return ["Not enough evidence", "var(--muted)"];
+  if (truth >= 0.7) return ["Likely true", "var(--green)"];
+  if (truth <= 0.3) return ["Likely false", "var(--red)"];
+  return ["Mixed evidence", "var(--amber)"];
+}
+
+function render(r) {
+  const [label, color] = verdict(r.truth);
+  const m = r.meter;
+  const meter = !m ? `<p class="muted">Not political (topic: ${esc(r.topic)}, politics score ${r.politics_score}). No meter shown.</p>` : `
+    <p><b>${esc(m.label)}</b> (${m.score >= 0 ? "+" : ""}${m.score.toFixed(2)}) <span class="muted">· ${esc(m.note)}</span></p>
+    <div class="meter"><i style="left:${(m.score + 1) * 50}%"></i></div>
+    <div class="scale"><span>Far left</span><span>Center</span><span>Far right</span></div>
+    <p class="muted">Signals: ${Object.entries(m.signals).map(([k, v]) => `${esc(k)} ${v === null ? "skipped" : v}`).join(" · ")}
+      · sides found: ${esc(m.sides.join(", ") || "none")}</p>
+    ${m.phrases.length ? `<p>Loaded phrases: ${m.phrases.map(esc).join(", ")}</p>` : ""}
+    ${m.closest.length ? `<p>Sounds closest to: ${m.closest.map(esc).join(", ")}</p>` : ""}`;
+
+  $("result").innerHTML = `
+    <div class="card">
+      <div class="scores">
+        <div class="score"><span class="muted">Truth</span><b style="color:${color}">${r.truth === null ? "–" : pct(r.truth)}</b>${label}</div>
+        <div class="score"><span class="muted">Confidence</span><b>${pct(r.confidence)}</b></div>
+        <div class="score"><span class="muted">Took</span><b>${r.took_seconds}s</b></div>
+      </div>
+      <p><b>Fact checked:</b> ${esc(r.fact)}</p>
+      ${r.opinion ? `<p><b>Opinion (not fact-checkable):</b> ${esc(r.opinion)}</p>` : ""}
+      <p class="muted">Search query: ${esc(r.query)}</p>
+    </div>
+
+    ${r.factchecks.length ? `<div class="card"><h2>Professional fact-checks</h2><ul>${r.factchecks.map((f) =>
+      `<li><b>${esc(f.publisher)}</b>: ${esc(f.rating)} · <a href="${esc(f.url)}" target="_blank" rel="noopener">read</a></li>`).join("")}</ul></div>` : ""}
+
+    <div class="card"><h2>Political meter</h2>${meter}</div>
+
+    <div class="card"><h2>Summary</h2>
+      ${r.summary.facts.length ? `<ul>${r.summary.facts.map((f) => `<li>${esc(f.text)} <span class="muted">(as reported by ${esc(f.outlet)}, ${esc(f.date)})</span></li>`).join("")}</ul>`
+        : `<p class="muted">No fact could be verified against the sources.</p>`}
+      ${r.summary.dropped.length ? `<p class="muted">Dropped (not backed):</p><ul class="muted">${r.summary.dropped.map((d) => `<li>${esc(d.reason)}: ${esc(d.text)}</li>`).join("")}</ul>` : ""}
+    </div>
+
+    <div class="card"><h2>Sources (${r.sources.length})</h2>
+      ${r.sources.length ? r.sources.map((s) => `
+        <div class="source">
+          <span class="tag ${s.verdict}">${s.verdict}</span>
+          <b>${esc(s.outlet)}</b>${s.headline_only ? ' <span class="tag">headline only</span>' : ""}
+          <span class="muted">${esc(s.published || "")}</span><br>
+          <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>
+          <div class="passage">${esc(s.passage)}</div>
+        </div>`).join("") : `<p class="muted">No articles found for this claim.</p>`}
+    </div>`;
+}
+
+async function loadHistory() {
+  try {
+    const items = await api("/checks?limit=20");
+    $("history").innerHTML = items.length ? items.map((c) =>
+      `<button data-id="${c.id}">${c.truth === null ? "–" : pct(c.truth)} · ${esc(c.claim.slice(0, 80))}</button>`).join("")
+      : "No checks yet.";
+  } catch (e) {
+    $("history").textContent = e.message;
+  }
+}
+
+$("history").addEventListener("click", async (ev) => {
+  const id = ev.target.closest("button")?.dataset.id;
+  if (!id) return;
+  try { render(await api(`/checks/${id}`)); } catch (e) { showError(e); }
+});
+
+function showError(e) {
+  $("result").innerHTML = `<div class="card error">${esc(e.message)}</div>`;
+}
+
+$("run").addEventListener("click", async () => {
+  const claim = $("claim").value.trim();
+  const button = $("run");
+  button.disabled = true;
+  const t0 = Date.now();
+  const timer = setInterval(() => { $("status").textContent = `Checking… ${Math.round((Date.now() - t0) / 1000)}s`; }, 500);
+  try {
+    render(await api("/checks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ claim }) }));
+    loadHistory();
+  } catch (e) {
+    showError(e);
+  } finally {
+    clearInterval(timer);
+    $("status").textContent = "";
+    button.disabled = false;
+  }
+});
+
+loadHistory();
+</script>
+</body>
+</html>
