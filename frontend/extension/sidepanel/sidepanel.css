@@ -45,16 +45,19 @@ nav { display: flex; align-items: center; justify-content: space-between; height
 
 /* ---------- home ---------- */
 .home { flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 0 16px; }
-.uses { flex: none; height: 56px; }
+.uses { flex: none; display: grid; place-items: center; height: 56px; }
+.everywhere { padding: 6px 10px; border: 0; border-radius: 16px; background: none; color: var(--muted); font-size: 13px; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; }
+.everywhere:hover { color: var(--ink); text-decoration-color: currentColor; }
 .notice { display: flex; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); font-size: 13px; }
 .notice .icon { margin-top: 2px; }
-/* two pills, one per row */
-.tap { flex: 1 0 172px; display: grid; grid-auto-rows: 1fr; gap: 16px; max-height: 184px; }
-.tap button { display: flex; align-items: center; gap: 14px; padding: 0 16px 0 14px; border: 0; border-radius: 54px; background: radial-gradient(120% 130% at 100% 100%, var(--deep), var(--light) 72%) 0 0 / 122% 122%; color: #0A0A0A; font-size: 17px; font-weight: 600; letter-spacing: -.01em; text-align: left; transition: background-position .35s, filter .18s, scale .18s cubic-bezier(.3, 1.6, .6, 1); }
+/* two pills, one per row. Same height, corners and columns as the article field: icons centred on 27px, words from 48px, arrows 8px from the end */
+.tap { flex: none; display: grid; gap: 16px; }
+.tap button { display: flex; align-items: center; gap: 6px; height: 56px; padding: 0 8px 0 12px; border: 0; border-radius: 28px; background: radial-gradient(120% 130% at 100% 100%, var(--deep), var(--light) 72%) 0 0 / 122% 122%; color: #0A0A0A; font-size: 15px; font-weight: 600; text-align: left; transition: background-position .35s, filter .18s, scale .18s cubic-bezier(.3, 1.6, .6, 1); }
 .tap button:hover { background-position: 100% 100%; }
 .tap button:active { filter: brightness(.96); scale: .98; }
+.why { margin-top: -8px; padding: 0 18px; color: var(--muted); font-size: 12px; }
 .tap .shape { background: none; }
-.shape { position: relative; display: grid; place-items: center; flex: none; width: 60px; height: 60px; }
+.shape { position: relative; display: grid; place-items: center; flex: none; width: 30px; height: 30px; }
 .tap button:active .shape { scale: .92; }
 .play .shape { border-radius: 50%; }
 .play .shape::before { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--deep); opacity: 0; }
@@ -62,7 +65,7 @@ nav { display: flex; align-items: center; justify-content: space-between; height
 .play { --solid: #E8458F; }
 .snap { --solid: #DB9600; --lens: #FFD13B; --rim: #FFF8DC; }
 .play .glyph { stroke: var(--solid); stroke-width: 7; stroke-linejoin: round; }
-.snap .shape { overflow: hidden; border-radius: 14px; }
+.snap .shape { overflow: hidden; border-radius: 7px; }
 .snap .shape::before { content: ""; position: absolute; inset: 0; background: #FFFBE8; opacity: 0; }
 .tap svg { width: 100%; }
 .dots { fill: none; stroke: var(--solid); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 2 4; }
@@ -72,8 +75,8 @@ nav { display: flex; align-items: center; justify-content: space-between; height
 .snap:hover .glyph { rotate: -6deg; }
 .tap button:active .glyph { scale: .9; rotate: 0deg; }
 /* the round arrow at the right end: only a picture, because the whole pill is the button */
-.arrow { flex: none; display: grid; place-items: center; width: 52px; height: 52px; margin-left: auto; border-radius: 50%; background: rgb(255 255 255 / .55); color: color-mix(in srgb, var(--solid) 30%, #0A0A0A); transition: background .2s; }
-.tap .arrow .icon { width: 20px; height: 20px; transition: translate .18s; }
+.arrow { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin-left: auto; border-radius: 50%; background: rgb(255 255 255 / .55); color: color-mix(in srgb, var(--solid) 30%, #0A0A0A); transition: background .2s; }
+.tap .arrow .icon { width: 16px; height: 16px; transition: translate .18s; }
 .tap button:hover .arrow { background: rgb(255 255 255 / .75); }
 .tap button:hover .arrow .icon { translate: 2px; }
 
@@ -82,7 +85,7 @@ nav { display: flex; align-items: center; justify-content: space-between; height
 .field > .icon { width: 18px; height: 18px; align-self: flex-start; margin-top: 11px; }
 .field input, .field textarea { flex: 1; height: 40px; padding: 9px 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; font-size: 15px; line-height: 22px; }
 .field textarea { align-self: stretch; height: auto; resize: none; }
-.box { flex: 1 0 168px; flex-wrap: wrap; max-height: 260px; border-radius: 24px; }
+.box { flex: 1 0 168px; flex-wrap: wrap; border-radius: 28px; }
 .box textarea { flex: 1 1 calc(100% - 30px); height: calc(100% - 52px); }
 .age { flex: 1; display: flex; gap: 6px; margin-left: -8px; }
 .age label { display: flex; align-items: center; height: 32px; margin-bottom: 4px; padding: 0 12px; border-radius: 16px; background: rgb(255 255 255 / .45); font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
@@ -117,8 +120,11 @@ nav { display: flex; align-items: center; justify-content: space-between; height
 .solid { height: 56px; border-radius: 28px; background: var(--ink); color: var(--on-ink); }
 .clear { background: none; border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent); color: var(--ink); }
 .clear:hover { border-color: var(--ink); }
-.detected { align-self: flex-start; border-color: var(--deep); background: var(--light); color: #0A0A0A; }
-.detected:hover { border-color: var(--deep); background: var(--deep); }
+.detected { position: relative; align-self: flex-start; padding: 0 14px; border-color: var(--flip); background: var(--flip); color: var(--on-flip); transition: background .15s, border-color .15s, scale .18s cubic-bezier(.3, 1.6, .6, 1); }
+.detected:hover { border-color: var(--flip); background: color-mix(in srgb, var(--flip) 82%, var(--on-flip)); }
+.detected:active { scale: .96; }
+/* the red alert dot on the pill's top left edge */
+.detected i { position: absolute; top: -2px; left: 3px; width: 10px; height: 10px; border: 2px solid var(--bg); border-radius: 50%; background: #FF3B30; box-sizing: content-box; translate: -2px -2px; }
 
 /* ---------- listening, snipping, checking, error ---------- */
 .view { flex: 1; display: flex; flex-direction: column; }
@@ -145,6 +151,8 @@ nav { display: flex; align-items: center; justify-content: space-between; height
   .play .glyph path { transform-box: fill-box; transform-origin: center; animation: breathe 1.6s ease-in-out infinite alternate; }
   .play:hover .shape::before { animation: ring 1.1s ease-out infinite; }
   .tap button:hover .dots { animation: march .5s linear infinite; }
+  .detected i { animation: alert 1.3s ease-in-out infinite; }
+  @keyframes alert { 50% { opacity: .3; } }
   .ask span { animation: sweep 1.4s .2s ease-out backwards; }
   .snap:active .shape::before { animation: flash .3s ease-out; }
   @keyframes breathe { to { scale: 1.07; } }

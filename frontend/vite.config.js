@@ -14,17 +14,15 @@ const INPUTS = {
   extension: ["sidepanel.html", "dashboard.html", "offscreen.html", "background.js", "homepage.js"],
 };
 
-// Paused together with AUTO_DETECT in extension/sidepanel/article.js, so the extension doesn't ask for access to news sites.
-const PUBLISHER_SITES = false;
-
-// The side panel may only look for articles on the publishers' own sites. They are added to the built manifest.json here,
-// so that they are always the ones in the backend's list (plus second addresses, such as bbc.com, from logos.json).
+// The side panel may look for articles on the publishers' own sites, and on others only once the user allows it.
+// The publishers' sites are added to the built manifest.json here, so that they are always the ones in the backend's list
+// (plus second addresses, such as bbc.com, from logos.json). news-sites.json adds big news sites the backend doesn't search.
 const publisherSites = (outDir) => ({
   name: "publisher-sites",
   closeBundle() {
     const read = (path) => JSON.parse(readFileSync(resolve(import.meta.dirname, path), "utf8"));
     const homes = read("../backend/app/core/publishers.json").map((p) => new URL(p.home).hostname.replace(/^www\./, ""));
-    const hosts = new Set([...homes, ...read("extension/report/logos.json").flatMap((l) => l.hosts)]);
+    const hosts = new Set([...homes, ...read("extension/report/logos.json").flatMap((l) => l.hosts), ...read("extension/news-sites.json")]);
     const manifest = read("extension/public/manifest.json");
     manifest.host_permissions.push(...[...hosts].sort().map((host) => `https://*.${host}/*`));
     writeFileSync(resolve(outDir, "manifest.json"), JSON.stringify(manifest, null, 2));
@@ -39,7 +37,7 @@ export default defineConfig(({ mode }) => {
   return {
     root,
     base: "./",
-    plugins: [react(), PUBLISHER_SITES && mode === "extension" && publisherSites(outDir)],
+    plugins: [react(), mode === "extension" && publisherSites(outDir)],
     server: { fs: { allow: [import.meta.dirname] } },
     build: {
       outDir,

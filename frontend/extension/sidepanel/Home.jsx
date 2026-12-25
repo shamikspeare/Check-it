@@ -11,7 +11,7 @@ const Go = ({ label, ready }) => (
   </button>
 );
 
-export default function Home({ notice, ask, link, setLink, text, setText, news, setNews, onArticle }) {
+export default function Home({ notice, ask, onListen, explainListen, link, setLink, text, setText, news, setNews, onArticle, onEverywhere }) {
   const address = link.trim();
   const claim = text.trim();
   const linkReady = LINK.test(address);
@@ -42,12 +42,12 @@ export default function Home({ notice, ask, link, setLink, text, setText, news, 
         </p>
       )}
 
-      {onArticle && <button className="pill blue detected" onClick={onArticle}>Article detected. Show it</button>}
+      {onArticle && <button className="pill detected" onClick={onArticle}><i aria-hidden="true" />Article detected. Show it</button>}
 
       <div className="tap">
-        <button className="play" onClick={() => ask({ type: "play" })}>
+        <button className="play" onClick={onListen}>
           <span className="shape">
-            <svg viewBox="0 0 120 120" aria-hidden="true">
+            <svg viewBox="8 8 104 104" aria-hidden="true">
               <circle className="dots" cx="60" cy="60" r="48" pathLength="96" />
               <g className="glyph">
                 <path d="M49 41v38l31-19z" />
@@ -57,9 +57,10 @@ export default function Home({ notice, ask, link, setLink, text, setText, news, 
           Listen to a video
           <span className="arrow" aria-hidden="true"><Arrow /></span>
         </button>
+        {explainListen && <p className="why">Chrome asks once to “read all websites”. Check it only uses this to hear the tab. The panel then closes: click the Check it icon to go on.</p>}
         <button className="snap" onClick={() => ask({ type: "snip" })}>
           <span className="shape">
-            <svg viewBox="0 0 120 120" aria-hidden="true">
+            <svg viewBox="8 8 104 104" aria-hidden="true">
               <rect className="dots" x="13" y="13" width="94" height="94" rx="14" pathLength="96" />
               <g className="glyph">
                 <path d="M39 48h9l5-8h14l5 8h9a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H39a5 5 0 0 1-5-5V53a5 5 0 0 1 5-5z" />
@@ -89,7 +90,9 @@ export default function Home({ notice, ask, link, setLink, text, setText, news, 
         <Go label="Check claim" ready={claimReady} />
       </form>
       {/* The count of checks left today goes here. */}
-      <footer className="uses" />
+      <footer className="uses">
+        {onEverywhere && <button className="everywhere" onClick={onEverywhere}>Detect articles on all sites</button>}
+      </footer>
     </main>
   );
 }

@@ -4,9 +4,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import logo from "../../brand/logo.svg";
-import { useArticle } from "./article.js";
+import { useAllSites, useArticle } from "./article.js";
 import Found from "./Found.jsx";
 import Home from "./Home.jsx";
+import { usePermission } from "./permission.js";
 import Result from "./Result.jsx";
 import { Checking, Failed, Listening, Snipping } from "./Stages.jsx";
 
@@ -30,6 +31,9 @@ function useSession(key, empty) {
   return [value, setValue];
 }
 
+const TAB_SOUND = { permissions: ["tabCapture"] }; // optional in manifest.json, because Chrome describes it as reading all your data on all websites
+const NO_SOUND = "Check it can't hear the video without this permission. Press Listen to a video to try again.";
+
 const IDLE = { phase: "idle" };
 const TITLES = { recording: "Listening", snipping: "Snip", checking: "Checking", error: "Couldn't check this", done: "Result" };
 
@@ -41,7 +45,10 @@ export default function SidePanel() {
   const [news, setNews] = useState("latest"); // or "old": what the typed text is
 
   const [clicked] = useSession("clicked", 0);
-  const article = useArticle(clicked);
+  const idle = state?.phase === "idle";
+  const [allSites, askAllSites] = useAllSites();
+  const [canListen, askTabSound] = usePermission(TAB_SOUND);
+  const article = useArticle(clicked, idle, allSites);
   const shownArticle = useRef(null); // stays while its screen fades out
   if (article) shownArticle.current = article;
   const [manualFor, setManualFor] = useState(""); // the article for which the user wants the normal controls
@@ -50,11 +57,13 @@ export default function SidePanel() {
     setSeen(article);
     if (article && article.page !== seen?.page && (link || text)) setManualFor(article.page);
   }
-  const idle = state?.phase === "idle";
   const found = Boolean(idle && article && !state.notice && manualFor !== article.page);
 
   // The page removes the snip box and answers. If it can't, the page was closed or reloaded and the box is already gone.
   const cancelSnip = () => chrome.tabs.sendMessage(state.tabId, { type: "cancelSnip" }).catch(goHome);
+
+  // A notice is about the page it appeared on, so it makes room for the next article. The start screen without it is the same state.
+  useEffect(() => { if (article && idle && state.notice) goHome(); }, [article?.page]);
 
   useEffect(() => {
     if (state?.phase === "done") { setLink(""); setText(""); setNews("latest"); }
@@ -63,6 +72,15 @@ export default function SidePanel() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [state]);
+
+  async function listen() {
+    if (!(await askTabSound())) return chrome.storage.session.set({ state: { phase: "idle", notice: NO_SOUND } });
+    if (canListen !== false) return ask({ type: "play" });
+    // Allowed just now. A click on the icon only covers what was allowed at that moment, and Chrome ignores a second click on the
+    // same page. So the extension restarts, which closes this panel, and the next click covers the sound too.
+    if (incognito) await chrome.storage.local.set({ keepIncognito: true }); // the restart clears storage.session
+    chrome.runtime.reload();
+  }
 
   // Incognito stays on until it is turned off or Chrome closes. Turning it on also covers the check that is running now.
   function setIncognito(on) {
@@ -93,8 +111,9 @@ export default function SidePanel() {
         <div className={found ? "start on" : "start"}>
           <div className="wash blue" />
           <div className="controls" inert={found}>
-            <Home notice={state.notice} ask={ask} link={link} setLink={setLink} text={text} setText={setText} news={news} setNews={setNews}
-              onArticle={article && !found && !state.notice ? () => setManualFor("") : null} />
+            <Home notice={state.notice} ask={ask} onListen={listen} explainListen={canListen === false} link={link} setLink={setLink} text={text} setText={setText} news={news} setNews={setNews}
+              onArticle={article && !found && !state.notice ? () => setManualFor("") : null}
+              onEverywhere={allSites === false ? askAllSites : null} />
           </div>
           <div className="auto" inert={!found}>
             {shownArticle.current && (

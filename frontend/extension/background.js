@@ -15,6 +15,13 @@ chrome.runtime.onInstalled.addListener(async () => {
     .catch(() => console.warn("The backend is off, so this ID will be stored with the first check instead."));
 });
 
+// The side panel restarts the extension once, when the user first allows Listen. Incognito must still be on afterwards.
+chrome.storage.local.get("keepIncognito").then(async ({ keepIncognito }) => {
+  if (!keepIncognito) return;
+  await chrome.storage.session.set({ incognito: true });
+  await chrome.storage.local.remove("keepIncognito");
+});
+
 const setState = (state) => chrome.storage.session.set({ state });
 const workerOpen = async () => (await chrome.runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"] })).length > 0;
 
