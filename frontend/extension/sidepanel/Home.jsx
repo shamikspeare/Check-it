@@ -3,9 +3,11 @@ const LINK = /^(https?:\/\/)?[\w-]+(\.[\w-]+)*\.[a-z]{2,}(:\d+)?([/?#]\S*)?$/i; 
 
 const NEWS = [["latest", "Latest news"], ["old", "Old news"]]; // old: the first reports, then the latest ones
 
+const Arrow = () => <svg className="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5L13.5 8 9 12.5" /></svg>;
+
 const Go = ({ label, ready }) => (
   <button className="go" aria-label={label} title={label} disabled={!ready}>
-    <svg className="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5L13.5 8 9 12.5" /></svg>
+    <Arrow />
   </button>
 );
 
@@ -53,6 +55,7 @@ export default function Home({ notice, ask, link, setLink, text, setText, news, 
             </svg>
           </span>
           Listen to a video
+          <span className="arrow" aria-hidden="true"><Arrow /></span>
         </button>
         <button className="snap" onClick={() => ask({ type: "snip" })}>
           <span className="shape">
@@ -65,6 +68,7 @@ export default function Home({ notice, ask, link, setLink, text, setText, news, 
             </svg>
           </span>
           Snip a post
+          <span className="arrow" aria-hidden="true"><Arrow /></span>
         </button>
       </div>
 

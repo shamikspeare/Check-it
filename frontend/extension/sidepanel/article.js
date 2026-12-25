@@ -60,6 +60,9 @@ async function findArticle(tab) {
   return page && isArticle(url, page) ? { page: url, url: addressOf(url, page.canonical), title: page.title, outlet: page.site } : null;
 }
 
+// Paused: the panel always shows the manual controls. To turn it on, also set PUBLISHER_SITES in vite.config.js to true.
+const AUTO_DETECT = false;
+
 const SECOND_LOOK = 1500; // milliseconds: sites that change pages without loading fill in their tags a little later
 const PATIENCE = 1000; // ... and how long the last article may stay on screen while a slow page loads
 
@@ -69,6 +72,7 @@ export function useArticle(clicked) {
   const lastLook = useRef(0);
 
   useEffect(() => {
+    if (!AUTO_DETECT) return;
     let windowId, again;
     async function look() {
       const mine = ++lastLook.current;

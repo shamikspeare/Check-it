@@ -49,8 +49,8 @@ nav { display: flex; align-items: center; justify-content: space-between; height
 .notice { display: flex; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); font-size: 13px; }
 .notice .icon { margin-top: 2px; }
 /* two pills, one per row */
-.tap { flex: 1 0 172px; display: grid; grid-auto-rows: 1fr; gap: 16px; max-height: 232px; }
-.tap button { display: flex; align-items: center; gap: 14px; padding: 0 24px 0 14px; border: 0; border-radius: 54px; background: radial-gradient(120% 130% at 100% 100%, var(--deep), var(--light) 72%) 0 0 / 122% 122%; color: #0A0A0A; font-size: 17px; font-weight: 600; letter-spacing: -.01em; text-align: left; transition: background-position .35s, filter .18s, scale .18s cubic-bezier(.3, 1.6, .6, 1); }
+.tap { flex: 1 0 172px; display: grid; grid-auto-rows: 1fr; gap: 16px; max-height: 184px; }
+.tap button { display: flex; align-items: center; gap: 14px; padding: 0 16px 0 14px; border: 0; border-radius: 54px; background: radial-gradient(120% 130% at 100% 100%, var(--deep), var(--light) 72%) 0 0 / 122% 122%; color: #0A0A0A; font-size: 17px; font-weight: 600; letter-spacing: -.01em; text-align: left; transition: background-position .35s, filter .18s, scale .18s cubic-bezier(.3, 1.6, .6, 1); }
 .tap button:hover { background-position: 100% 100%; }
 .tap button:active { filter: brightness(.96); scale: .98; }
 .tap .shape { background: none; }
@@ -71,6 +71,11 @@ nav { display: flex; align-items: center; justify-content: space-between; height
 .tap button:hover .glyph { scale: 1.12; }
 .snap:hover .glyph { rotate: -6deg; }
 .tap button:active .glyph { scale: .9; rotate: 0deg; }
+/* the round arrow at the right end: only a picture, because the whole pill is the button */
+.arrow { flex: none; display: grid; place-items: center; width: 52px; height: 52px; margin-left: auto; border-radius: 50%; background: rgb(255 255 255 / .55); color: color-mix(in srgb, var(--solid) 30%, #0A0A0A); transition: background .2s; }
+.tap .arrow .icon { width: 20px; height: 20px; transition: translate .18s; }
+.tap button:hover .arrow { background: rgb(255 255 255 / .75); }
+.tap button:hover .arrow .icon { translate: 2px; }
 
 .field { display: flex; align-items: flex-end; gap: 12px; padding: 8px 8px 8px 18px; border-radius: 28px; }
 .field:focus-within { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--deep); }

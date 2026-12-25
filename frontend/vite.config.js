@@ -14,6 +14,9 @@ const INPUTS = {
   extension: ["sidepanel.html", "dashboard.html", "offscreen.html", "background.js", "homepage.js"],
 };
 
+// Paused together with AUTO_DETECT in extension/sidepanel/article.js, so the extension doesn't ask for access to news sites.
+const PUBLISHER_SITES = false;
+
 // The side panel may only look for articles on the publishers' own sites. They are added to the built manifest.json here,
 // so that they are always the ones in the backend's list (plus second addresses, such as bbc.com, from logos.json).
 const publisherSites = (outDir) => ({
@@ -36,7 +39,7 @@ export default defineConfig(({ mode }) => {
   return {
     root,
     base: "./",
-    plugins: [react(), mode === "extension" && publisherSites(outDir)],
+    plugins: [react(), PUBLISHER_SITES && mode === "extension" && publisherSites(outDir)],
     server: { fs: { allow: [import.meta.dirname] } },
     build: {
       outDir,
