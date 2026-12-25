@@ -1,30 +1,30 @@
-"""Loads the three models once at startup and keeps them in memory (on the GPU when there is one)."""
+"""Loads the models (MiniLM, the EasyOCR reader and the sound classifier) once at startup and keeps them in memory (on the GPU when there is one)."""
 import logging
 from dataclasses import dataclass
 
+import easyocr
 import torch
 from sentence_transformers import SentenceTransformer
-from transformers import AutoModelForSequenceClassification, AutoTokenizer, Pipeline, pipeline
+from transformers import ASTForAudioClassification, AutoFeatureExtractor
 
-NLI_NAME = "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
 EMB_NAME = "sentence-transformers/all-MiniLM-L6-v2"
-BIAS_NAME = "Juanillaberia/political-news-bias-classifier"
-# The model config only names its outputs label_0..label_2. Its model card lists the labels as
-# left, center, right, so output 0 = left, 1 = center, 2 = right (same order the Colab version assumed).
-BIAS_LEFT, BIAS_RIGHT = 0, 2
+SOUND_NAME = "MIT/ast-finetuned-audioset-10-10-0.4593"  # says what a sound is: speech, singing, music...
+SOUND_RATE = 16000  # samples per second the sound classifier expects
+SPEECH_SOUNDS = ["Speech", "Male speech, man speaking", "Female speech, woman speaking",
+                 "Child speech, kid speaking", "Conversation", "Narration, monologue"]
+SINGING_SOUNDS = ["Singing", "Male singing", "Female singing", "Child singing", "Synthetic singing", "Choir", "Rapping"]
 
 log = logging.getLogger(__name__)
 
 
 @dataclass
 class Models:
-    nli: Pipeline  # DeBERTa: does a passage support, contradict or ignore the claim
-    zs: Pipeline  # the same DeBERTa reused for zero-shot topic detection
     emb: SentenceTransformer  # MiniLM: meaning similarity
-    bias_tok: AutoTokenizer
-    bias_model: AutoModelForSequenceClassification  # Longformer: left / center / right
-    left: int  # index of the "left" label in the bias model output
-    right: int
+    ocr: easyocr.Reader  # reads text from screenshots (English)
+    sound_fe: AutoFeatureExtractor
+    sound_model: ASTForAudioClassification
+    speech_ids: list[int]  # the sound classifier's outputs that mean talking
+    singing_ids: list[int]  # ... and singing or rapping
 
 
 _models: Models | None = None
@@ -36,18 +36,17 @@ def load_models() -> None:
     if device == "cpu":
         log.warning("No GPU found: models run on CPU and each check will take minutes")
 
-    nli = pipeline("text-classification", model=NLI_NAME, top_k=None, device=device)
-    zs = pipeline("zero-shot-classification", model=nli.model, tokenizer=nli.tokenizer, device=device)
     emb = SentenceTransformer(EMB_NAME, device=device)
 
-    bias_tok = AutoTokenizer.from_pretrained(BIAS_NAME)
-    bias_model = AutoModelForSequenceClassification.from_pretrained(BIAS_NAME).to(device).eval()
-    if bias_model.config.num_labels != 3:
-        raise RuntimeError(f"Bias model has {bias_model.config.num_labels} outputs, expected 3 (left, center, right)")
+    ocr = easyocr.Reader(["en"], gpu=device == "cuda")
+
+    sound_fe = AutoFeatureExtractor.from_pretrained(SOUND_NAME)
+    sound_model = ASTForAudioClassification.from_pretrained(SOUND_NAME).to(device).eval()
+    labels = sound_model.config.label2id  # a missing name raises KeyError and stops the app
 
     _models = Models(
-        nli=nli, zs=zs, emb=emb, bias_tok=bias_tok, bias_model=bias_model,
-        left=BIAS_LEFT, right=BIAS_RIGHT,
+        emb=emb, ocr=ocr, sound_fe=sound_fe, sound_model=sound_model,
+        speech_ids=[labels[n] for n in SPEECH_SOUNDS], singing_ids=[labels[n] for n in SINGING_SOUNDS],
     )
     log.info("Models loaded on %s", device)
 

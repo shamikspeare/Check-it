@@ -1,0 +1,120 @@
+@font-face { font-family: "League Gothic"; src: url("../brand/fonts/league-gothic-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Public Sans"; src: url("../brand/fonts/public-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { color-scheme: light; --paper: #F6F6F8; --line: #DCDCE0; --ink: #0A0A0A; --muted: #55555B; --pink: #FF2E93; --gutter: clamp(20px, 4.4vw, 72px); --gap: clamp(80px, 10vw, 152px); }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 "Public Sans", system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; font-weight: inherit; }
+ul, ol { list-style: none; }
+a { color: inherit; }
+img { display: block; max-width: 100%; height: auto; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+section { padding: 0 var(--gutter); scroll-margin-top: 32px; }
+h1, h2 { font: 400 1em/.9 "League Gothic", Impact, sans-serif; text-transform: uppercase; }
+h2 { font-size: clamp(48px, 5.4vw, 84px); text-wrap: balance; }
+h3 { font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -.015em; }
+.muted { color: var(--muted); }
+
+/* ---------- top bar and hero ---------- */
+.top { position: relative; overflow: hidden; border-radius: 0 0 44px 44px; background: var(--ink); color: #fff; box-shadow: 0 18px 40px -24px rgb(10 10 10 / .45); }
+/* the logo file is black, so it is flipped to white on the dark top */
+.top .logo img { filter: invert(1); }
+.top :focus-visible { outline-color: #fff; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 28px var(--gutter); }
+.logo img { width: auto; height: 36px; }
+header nav { display: flex; gap: clamp(20px, 3vw, 44px); }
+header nav a { padding: 10px 0; font-size: 16px; font-weight: 500; text-decoration: none; }
+header nav a:hover { text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.hero { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(16px, 2vw, 40px); min-height: min(calc(100vh - 100px), 800px); padding-right: clamp(12px, 2vw, 40px); padding-bottom: 56px; }
+h1 { font-size: clamp(84px, 10.6vw, 184px); letter-spacing: -.012em; }
+h1 span { color: var(--pink); }
+.hero p { margin-top: 28px; font-size: 20px; }
+/* the picture leans right, casts a shadow, and has a soft pink glow behind it */
+.art { position: relative; justify-self: end; width: min(85.5%, 684px); }
+.art::before { content: ""; position: absolute; inset: -12% -14%; background: radial-gradient(closest-side, rgb(255 46 147 / .2), rgb(255 46 147 / .07) 55%, transparent); }
+.art img { position: relative; rotate: 4deg; filter: drop-shadow(0 26px 26px rgb(0 0 0 / .6)); }
+/* the 3D shield stands in front of the article; !important because the component sets its own position */
+.art .shield { position: absolute !important; left: -26%; top: 15%; width: 74%; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+.btn { background: none; color: inherit; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 26px; border: 2px solid var(--ink); border-radius: 27px; font-size: 16px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background .15s, color .15s, border-color .15s; }
+.btn svg { flex: none; width: 18px; height: 18px; }
+.btn.pink { border-color: var(--pink); background: var(--pink); }
+.btn.pink:hover { border-color: var(--ink); background: var(--ink); color: #fff; }
+.btn.solid { background: var(--ink); color: #fff; }
+.btn.solid:hover { border-color: var(--pink); background: var(--pink); color: var(--ink); }
+.btn.off { border-color: #c4c4c9; color: var(--muted); cursor: not-allowed; }
+.btn.done { border-color: transparent; padding-inline: 6px 14px; cursor: default; }
+.btn.done svg { color: #d3116f; }
+.hero .free { margin-top: 4px; font-weight: 800; }
+.hero .hint { min-height: 1.5em; margin-top: 14px; font-size: 14px; color: #a8a8ae; }
+/* buttons on the black top */
+.top .btn { border-color: #fff; }
+.top .btn.pink { border-color: var(--pink); color: var(--ink); }
+.top .btn.pink:hover { border-color: #fff; background: #fff; }
+.top .btn.solid { background: #fff; color: var(--ink); }
+.top .btn.solid:hover { border-color: var(--pink); background: var(--pink); }
+.top .btn.off { border-color: #4a4a50; color: #a8a8ae; }
+.top .btn.done { border-color: transparent; }
+.top .btn.done svg { color: var(--pink); }
+
+/* ---------- what you can check ---------- */
+.ways { padding-top: var(--gap); }
+.ways ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 40px; }
+/* each card has its own colour, with a darker tone glowing from the bottom right corner */
+.ways li { display: flex; flex-direction: column; min-height: 212px; padding: 22px; border-radius: 18px; background: radial-gradient(120% 130% at 100% 100%, var(--deep), var(--soft) 72%); }
+.ways li:nth-child(1) { --soft: #FFDDEB; --deep: #FF9CC9; }
+.ways li:nth-child(2) { --soft: #DDE7FF; --deep: #9DBBFF; }
+.ways li:nth-child(3) { --soft: #FFEDCC; --deep: #FBCB77; }
+.ways li:nth-child(4) { --soft: #D6F3E4; --deep: #8AD6B0; }
+.ways svg { display: block; width: 30px; height: 30px; margin-bottom: auto; }
+.ways p { margin-top: 2px; font-size: 16px; line-height: 1.4; }
+
+/* ---------- how it works ---------- */
+.how { padding-block: var(--gap); }
+.how ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px clamp(24px, 3vw, 48px); margin-top: 44px; }
+.how li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 24px 18px; }
+.how svg { grid-column: 1 / -1; display: block; width: 100%; font-family: "Public Sans", system-ui, sans-serif; }
+.how li > span { font: 400 60px/.8 "League Gothic", Impact, sans-serif; }
+.how li p { margin-top: 2px; font-size: 16px; color: var(--muted); }
+
+/* ---------- the result ---------- */
+.result { display: grid; grid-template-columns: minmax(0, 1fr) 360px; align-items: center; gap: clamp(40px, 7vw, 120px); margin: 0 8px; padding: clamp(56px, 6vw, 88px) calc(var(--gutter) - 8px); padding-right: clamp(20px, 9vw, 150px); border-radius: 18px; background: var(--ink); color: #fff; }
+.result ul { display: grid; grid-template-columns: 1fr 1fr; gap: 36px clamp(28px, 4vw, 64px); margin-top: 52px; }
+.result li p { margin-top: 4px; color: #B4B4BB; }
+figure { margin: 0; }
+figure img { width: 100%; border-radius: 16px; }
+figcaption { margin-top: 12px; font-size: 14px; text-align: center; color: #B4B4BB; }
+
+/* ---------- privacy and limits ---------- */
+.trust { display: grid; grid-template-columns: 1fr 1fr; gap: 64px clamp(40px, 8vw, 128px); padding-block: var(--gap); }
+.trust ul { margin-top: 32px; }
+.trust li { padding: 16px 0; border-top: 1px solid var(--line); }
+
+/* ---------- end ---------- */
+.end { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 36px; padding-bottom: clamp(56px, 6vw, 88px); }
+.end h2 { font-size: clamp(76px, 10.6vw, 184px); }
+[data-check-it="installed"] .end .btn { display: none; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin: 0 var(--gutter); padding: 24px 0 32px; border-top: 2px solid var(--ink); font-size: 14px; color: var(--muted); }
+
+@media (max-width: 1020px) {
+  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-right: var(--gutter); }
+  .art { justify-self: center; width: min(89.3%, 608px); margin-block: 24px; }
+  .art .shield { left: -20%; }
+  h1 { font-size: 17vw; }
+  .ways ul { grid-template-columns: 1fr 1fr; }
+  .ways li { min-height: 180px; }
+  .how li { align-content: start; }
+  .result { grid-template-columns: minmax(0, 1fr); padding-right: calc(var(--gutter) - 8px); }
+  figure { width: min(100%, 360px); margin: 0 auto; }
+}
+@media (max-width: 700px) {
+  header { padding-block: 18px; }
+  header nav a:not(:last-child) { display: none; }
+  h1 { font-size: 26vw; }
+  .hero .actions { flex-direction: column; }
+  .ways ul, .result ul, .trust { grid-template-columns: minmax(0, 1fr); }
+  .ways li { min-height: 140px; }
+  .how ol { grid-template-columns: minmax(0, 1fr); }
+  .end .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

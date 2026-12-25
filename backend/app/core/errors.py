@@ -12,12 +12,30 @@ class AppError(Exception):
         self.message = message
 
 
+class InvalidInputError(AppError):
+    """The user's input can't be checked (e.g. unreadable screenshot, no claim in it)."""
+
+    status_code = 422
+
+
 class NotFoundError(AppError):
     status_code = 404
 
 
+class CancelledError(AppError):
+    """The user pressed Cancel. Their extension no longer waits for this answer."""
+
+    status_code = 409
+
+
+class LimitError(AppError):
+    """The user, or everyone together, has used up today's checks."""
+
+    status_code = 429
+
+
 class UpstreamError(AppError):
-    """An outside service (Groq, NewsAPI, Google Fact Check) failed or replied with bad data."""
+    """An outside service (Groq, Google Fact Check, the news sites) failed or replied with bad data."""
 
     status_code = 502
 

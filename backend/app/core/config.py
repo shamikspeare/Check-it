@@ -12,8 +12,11 @@ class Settings(BaseSettings):
     database_url: str
 
     groq_api_key: str
-    newsapi_key: str
     google_factcheck_api_key: str
+
+    daily_limits_on: bool = False  # off while testing; turn on before launch
+    daily_limit: int = 5  # checks one user can run per day; rechecks count too
+    daily_total_limit: int = 20  # checks all users together can run per day: about what Groq's free plan covers
 
 
 settings = Settings()

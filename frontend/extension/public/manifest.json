@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Check it",
+  "version": "0.9.0",
+  "description": "Fact-checks videos, screenshots, news articles and text.",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "scripting", "tabCapture", "offscreen", "sidePanel", "storage", "unlimitedStorage"],
+  "host_permissions": ["http://localhost:8000/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [{ "matches": ["http://localhost:8000/", "http://localhost:8000/index.html"], "js": ["homepage.js"] }],
+  "action": { "default_title": "Open Check it", "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" } },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "side_panel": { "default_path": "sidepanel.html" }
+}
