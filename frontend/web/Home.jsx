@@ -1,4 +1,4 @@
-import logo from "../brand/logo.svg";
+import logo from "../brand/logo-dark.svg"; // white letters, for the dark top
 import Hero from "./Hero.jsx";
 import { OpenPanel, PickWhat, ReadResult } from "./StepPictures.jsx";
 import panel from "./panel.webp";
@@ -31,16 +31,30 @@ const PRIVACY = [
 
 const LIMITS = ["English only, for now.", "Best with news from the past month.", "It can be wrong, so open the sources."];
 
+const LINKS = [["#ways", "What you can check"], ["#how", "How it works"], ["#privacy", "Privacy"]];
+
+// Phones: the page's links behind one button. The browser opens and closes a popover itself, also on Esc or a tap outside it,
+// and tells screen readers whether it is open.
+const Menu = () => (
+  <>
+    <button className="burger" type="button" popoverTarget="menu" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h16" /></svg>
+    </button>
+    <nav className="menu" id="menu" popover="auto" aria-label="Page">
+      {LINKS.map(([href, name]) => <a key={href} href={href} onClick={(e) => e.currentTarget.parentElement.hidePopover()}>{name}</a>)}
+    </nav>
+  </>
+);
+
 export default function Home() {
   return (
     <>
       <div className="top">
         <header>
+          <Menu />
           <a className="logo" href="#top"><img src={logo} width="178" height="36" alt="check-it" /></a>
-          <nav aria-label="Page">
-            <a href="#ways">What you can check</a>
-            <a href="#how">How it works</a>
-            <a href="#privacy">Privacy</a>
+          <nav className="links" aria-label="Page">
+            {LINKS.map(([href, name]) => <a key={href} href={href}>{name}</a>)}
           </nav>
         </header>
         <Hero />

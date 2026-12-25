@@ -17,14 +17,25 @@ h3 { font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -.015
 
 /* ---------- top bar and hero ---------- */
 .top { position: relative; overflow: hidden; border-radius: 0 0 44px 44px; background: var(--ink); color: #fff; box-shadow: 0 18px 40px -24px rgb(10 10 10 / .45); }
-/* the logo file is black, so it is flipped to white on the dark top */
-.top .logo img { filter: invert(1); }
 .top :focus-visible { outline-color: #fff; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 28px var(--gutter); }
 .logo img { width: auto; height: 36px; }
-header nav { display: flex; gap: clamp(20px, 3vw, 44px); }
-header nav a { padding: 10px 0; font-size: 16px; font-weight: 500; text-decoration: none; }
-header nav a:hover { text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.links { display: flex; gap: clamp(20px, 3vw, 44px); }
+.links a { padding: 10px 0; font-size: 16px; font-weight: 500; text-decoration: none; }
+.links a:hover { text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+/* phones only: the links in a menu at the top left */
+.burger { display: none; place-items: center; flex: none; width: 44px; height: 44px; margin-left: -10px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.burger:active, .burger:has(+ .menu:popover-open) { background: #26262a; }
+.burger svg { width: 26px; height: 26px; }
+/* open: the three lines become a cross */
+.burger path { transform-origin: 12px 12px; transition: transform .18s, opacity .18s; }
+.burger:has(+ .menu:popover-open) path:nth-child(1) { transform: rotate(45deg) translateY(5px); }
+.burger:has(+ .menu:popover-open) path:nth-child(2) { opacity: 0; }
+.burger:has(+ .menu:popover-open) path:nth-child(3) { transform: rotate(-45deg) translateY(-5px); }
+.menu { position: absolute; inset: 72px auto auto var(--gutter); width: min(280px, calc(100vw - 2 * var(--gutter))); margin: 0; padding: 8px; border: 1px solid #3a3a40; border-radius: 18px; background: #17171a; color: #fff; box-shadow: 0 20px 40px rgb(0 0 0 / .5); transition: opacity .18s, translate .18s; }
+@starting-style { .menu:popover-open { opacity: 0; translate: 0 -8px; } }
+.menu a { display: block; padding: 13px 16px; border-radius: 12px; font-size: 17px; font-weight: 600; text-decoration: none; }
+.menu a:hover, .menu a:active { background: #2a2a2f; }
 .hero { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(16px, 2vw, 40px); min-height: min(calc(100vh - 100px), 800px); padding-right: clamp(12px, 2vw, 40px); padding-bottom: 56px; }
 h1 { font-size: clamp(84px, 10.6vw, 184px); letter-spacing: -.012em; }
 h1 span { color: var(--pink); }
@@ -109,12 +120,20 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
 }
 @media (max-width: 700px) {
   header { padding-block: 18px; }
-  header nav a:not(:last-child) { display: none; }
+  .links { display: none; }
+  header { justify-content: flex-start; gap: 12px; }
+  .burger { display: grid; }
   h1 { font-size: 26vw; }
-  .hero .actions { flex-direction: column; }
+  .top { border-radius: 0; box-shadow: none; }
+  /* one column: heading, picture, buttons, small text */
+  .hero { gap: 0; padding-bottom: 32px; }
+  .hero > div:first-child { display: contents; }
+  .hero p { order: 3; margin-top: 24px; }
+  .art { order: 1; margin-block: 32px 24px; }
+  .hero .actions { order: 2; flex-direction: column; margin-top: 0; }
   .ways ul, .result ul, .trust { grid-template-columns: minmax(0, 1fr); }
   .ways li { min-height: 140px; }
   .how ol { grid-template-columns: minmax(0, 1fr); }
   .end .btn { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .burger path, .menu { transition: none; } }

@@ -4,6 +4,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import logo from "../../brand/logo.svg";
+import logoDark from "../../brand/logo-dark.svg"; // white letters, for incognito
 import { useAllSites, useArticle } from "./article.js";
 import Found from "./Found.jsx";
 import Home from "./Home.jsx";
@@ -91,7 +92,7 @@ export default function SidePanel() {
   return (
     <>
       <nav>
-        <img className="logo" src={logo} alt="check-it" />
+        <img className="logo" src={incognito ? logoDark : logo} alt="check-it" />
         <label className="switch" title="Your results won't be added to your history. What you check is still sent to be checked.">
           Incognito
           <input type="checkbox" id="incognito" role="switch" checked={Boolean(incognito)} onChange={(e) => setIncognito(e.target.checked)} />
